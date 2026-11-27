@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LTDAS POPT | Serangan Wereng Batang Cokelat</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #f3efe0;
+            --mut: #a3bdb3;
+            --gold: #e8c547;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        body,
+        html {
+            height: 100%;
+            overflow: hidden;
+            color: var(--ink);
+            font: 16px/1.5 Figtree, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(120deg, #0b2420, #12392f 55%, #1b3a22);
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Bricolage Grotesque', Figtree, sans-serif;
+            line-height: 1.1;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 6vw, 4.8rem);
+            font-weight: 800;
+        }
+
+        h2 {
+            font-size: clamp(1.4rem, 3vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 0.5em;
+        }
+
+        .s {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            padding: 4vh 6vw 84px;
+            display: flex;
+            flex-direction: column;
+            justify-content: safe center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s;
+            overflow: auto;
+        }
+
+        .s.on {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .s>* {
+            flex-shrink: 0;
+        }
+
+        #bugs {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .cover {
+            text-align: center;
+            align-items: center;
+        }
+
+        .cover h1 {
+            margin: 0.3em 0 0.8em;
+            max-width: 18ch;
+        }
+
+        .id {
+            border: 1px solid #e8c54788;
+            border-radius: 18px;
+            background: #0b2420d9;
+            padding: 1.2rem 2.2rem;
+            text-align: left;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+        }
+
+        .id td {
+            border: 0;
+            padding: 0.3rem 0.6rem;
+            font-size: inherit;
+        }
+
+        .ch {
+            border: 1px solid #ffffff33;
+            background: #ffffff10;
+            color: var(--ink);
+            padding: 0.4em 1em;
+            border-radius: 99px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .ch:hover {
+            background: #ffffff25;
+        }
+
+        .ch.a {
+            background: var(--gold);
+            color: #13240f;
+            border-color: var(--gold);
+            font-weight: 600;
+        }
+
+        .gp {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-right: 1rem;
+        }
+
+        .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+            align-items: center;
+        }
+
+        .card {
+            background: #ffffff0d;
+            border: 1px solid #ffffff1a;
+            border-radius: 18px;
+            padding: 1.1rem;
+        }
+
+        .g {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .big {
+            font: 800 clamp(2rem, 4.5vw, 3.4rem)/1 'Bricolage Grotesque', sans-serif;
+            color: var(--gold);
+        }
+
+        #sg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        #sg .card {
+            padding: 0.55rem 0.7rem;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            line-height: 1.3;
+        }
+
+        #sg .big {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .tw {
+            height: 48vh;
+            min-height: 220px;
+            overflow: auto;
+            padding-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th {
+            cursor: pointer;
+            text-align: left;
+            color: var(--mut);
+            padding: 0.45rem 0.5rem;
+            position: sticky;
+            top: 0;
+            background: #12372e;
+        }
+
+        th:hover {
+            color: var(--gold);
+        }
+
+        td {
+            padding: 0.25rem 0.5rem;
+            border-top: 1px solid #ffffff12;
+        }
+
+        tbody tr:hover {
+            background: #ffffff12;
+        }
+
+        .bd {
+            padding: 0.1em 0.7em;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            color: #10200f;
+            font-weight: 600;
+        }
+
+        .pb {
+            height: 5px;
+            border-radius: 5px;
+            background: #ffffff18;
+            overflow: hidden;
+            min-width: 70px;
+        }
+
+        .pb b,
+        .tk b {
+            display: block;
+            height: 100%;
+        }
+
+        .br {
+            display: grid;
+            grid-template-columns: minmax(150px, 26%) 1fr 52px;
+            gap: 0.6rem;
+            align-items: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 1px 0;
+        }
+
+        .br:hover {
+            background: #ffffff10;
+        }
+
+        .br span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .br em {
+            font-style: normal;
+            text-align: right;
+        }
+
+        .tk {
+            position: relative;
+            height: 13px;
+            background: #ffffff10;
+            border-radius: 7px;
+        }
+
+        .tk b {
+            border-radius: 7px;
+        }
+
+        .tk:after,
+        .tk:before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            bottom: -3px;
+            border-left: 1px dashed #fff7;
+        }
+
+        .tk:before {
+            left: 20%;
+        }
+
+        .tk:after {
+            left: 40%;
+        }
+
+        #dc svg,
+        #lc svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        #lc {
+            overflow-x: auto;
+        }
+
+        #lc svg {
+            min-width: 720px;
+            max-height: 64vh;
+        }
+
+        .sgb {
+            cursor: pointer;
+        }
+
+        .sgb:hover {
+            opacity: 0.8;
+        }
+
+        .dt {
+            cursor: pointer;
+        }
+
+        .dt:hover {
+            r: 9;
+        }
+
+        .sg {
+            cursor: pointer;
+        }
+
+        .sg:hover {
+            stroke-width: 32;
+        }
+
+        .lg {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .lg:hover {
+            background: #ffffff18;
+        }
+
+        .lg i {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .lg b {
+            margin-left: auto;
+        }
+
+        #map {
+            height: 58vh;
+            min-height: 300px;
+            border-radius: 18px;
+            border: 1px solid #ffffff33;
+            z-index: 1;
+            color: #13240f;
+        }
+
+        .leaflet-tooltip b {
+            display: block;
+        }
+
+        .lbl-wrap {
+            background: none;
+            border: 0;
+        }
+
+        .lbl {
+            position: absolute;
+            white-space: nowrap;
+            pointer-events: none;
+            color: #13240f;
+            font: 600 11px/1 Figtree, system-ui, sans-serif;
+            text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 1px 1px 0 #fff, -1px -1px 0 #fff;
+        }
+
+        .lbl-d {
+            transform: translateY(-50%);
+        }
+
+        .lbl-k {
+            transform: translate(-50%, -50%);
+            margin-top: -24px;
+            color: #10305f;
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .foto {
+            display: block;
+            margin-top: 0.45rem;
+        }
+
+        .foto img {
+            display: block;
+            width: 100%;
+            max-width: 240px;
+            border-radius: 8px;
+            border: 1px solid #0003;
+        }
+
+        .foto small {
+            color: #555;
+        }
+
+        .fl {
+            perspective: 1000px;
+            cursor: pointer;
+            min-height: 330px;
+        }
+
+        .fi {
+            position: relative;
+            height: 100%;
+            min-height: 330px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .fl.f .fi {
+            transform: rotateY(180deg);
+        }
+
+        .fi>div {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 18px;
+            padding: 1.2rem;
+            overflow: auto;
+            border: 1px solid #ffffff22;
+            background: #143a30;
+        }
+
+        .fi>.bk {
+            transform: rotateY(180deg);
+            background: #0e2e27;
+        }
+
+        .pill {
+            display: inline-block;
+            margin: 2px;
+            padding: 0.1em 0.6em;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            background: #ffffff18;
+        }
+
+        .judul {
+            max-width: 920px;
+            padding: 2rem;
+            border-color: var(--gold);
+            background: #0b2420d9;
+        }
+
+        #kd {
+            font: 800 clamp(1.5rem, 3.4vw, 2.7rem)/1.25 'Bricolage Grotesque', sans-serif;
+            margin-bottom: 1.2rem;
+        }
+
+        #nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.2rem;
+            background: linear-gradient(transparent, #06140f 40%);
+            z-index: 9;
+        }
+
+        .dots {
+            flex: 1;
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .dots i {
+            width: 8px;
+            height: 8px;
+            border-radius: 9px;
+            background: #ffffff40;
+            cursor: pointer;
+        }
+
+        .dots i.on {
+            width: 26px;
+            background: var(--gold);
+        }
+
+        #pr {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--gold);
+            z-index: 10;
+        }
+
+        #ov {
+            position: fixed;
+            inset: 0;
+            background: #06140ff5;
+            z-index: 20;
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            padding: 8vh 6vw;
+            align-content: start;
+            overflow: auto;
+        }
+
+        #ov.on {
+            display: grid;
+        }
+
+        #ov button {
+            padding: 1.4rem 1rem;
+            border-radius: 14px;
+            border: 1px solid #ffffff33;
+            background: #ffffff0d;
+            color: var(--ink);
+            font: 700 1rem 'Bricolage Grotesque', sans-serif;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        #ov button:hover {
+            background: var(--gold);
+            color: #13240f;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        @media(max-width:640px) {
+
+            #nav .tx,
+            .dots {
+                display: none;
+            }
+
+            #ct {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        .legenda {
+            background: #fffffff0;
+            color: #13240f;
+            padding: 0.5rem 0.7rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0005;
+            font: 12px/1.4 Figtree, system-ui, sans-serif;
+        }
+
+        .legenda b {
+            display: block;
+            margin: 0.1rem 0;
+        }
+
+        .legenda div {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin: 2px 0;
+        }
+
+        .legenda span {
+            width: 36px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .legenda i {
+            display: block;
+            border-radius: 50%;
+            border: 1px solid #13240f;
+        }
+
+        #lb {
+            position: fixed;
+            inset: 0;
+            background: #000000e6;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            cursor: zoom-out;
+            padding: 1rem;
+        }
+
+        #lb.on {
+            display: flex;
+        }
+
+        #lb img {
+            max-width: 94vw;
+            max-height: 84vh;
+            border-radius: 10px;
+            box-shadow: 0 8px 40px #000a;
+        }
+
+        #lb span {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="pr"></div>
+
+    <section class="s cover" data-t="Cover">
+        <p style="color:var(--gold);font-weight:600;font-size:1.15rem;letter-spacing:.04em">Tugas Praktik Pengembangan
+            Profesi</p>
+        <h1>Serangan Wereng Batang Cokelat pada Tanaman Padi</h1>
+        <div class="id">
+            <table>
+                <tr>
+                    <td>Nama
+                    <td>:
+                    <td>
+                        <b>Muhammad Hafiz, S.P, M.P</b>
+                </tr>
+                <tr>
+                    <td>No. Absen
+                    <td>:
+                    <td>
+                        <b>12</b>
+                </tr>
+            </table>
+        </div>
+        <p style="color:var(--mut);margin-top:1.4rem">LTDAS POPT · 2026</p>
+    </section>
+
+    <section class="s" data-t="Ringkasan dan data">
+        <h2>Ringkasan dan data serangan
+            <i>Nilaparvata lugens</i>
+        </h2>
+        <div id="sg"></div>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" onclick="F='Semua';tb();act(this)">Semua</button>
+                <button class="ch" onclick="F='Rendah';tb();act(this)">Rendah</button>
+                <button class="ch" onclick="F='Sedang';tb();act(this)">Sedang</button>
+                <button class="ch" onclick="F='Tinggi';tb();act(this)">Tinggi</button>
+            </span><input id="q" class="ch" placeholder="Cari desa atau kecamatan"
+                oninput="Q=this.value.toLowerCase();tb()" style="cursor:text">
+        </div>
+        <div class="tw card">
+            <table>
+                <thead>
+                    <tr>
+                        <th onclick="srt('n')">No
+                        <th onclick="srt('k')">Kecamatan
+                        <th onclick="srt('d')">Desa
+                        <th onclick="srt('l')">Tanaman (ha)
+                        <th onclick="srt('s')">Terserang (ha)
+                        <th onclick="srt('p')">Serangan
+                        <th onclick="srt('c')">Kategori
+                    </tr>
+                </thead>
+                <tbody id="tb"></tbody>
+            </table>
+        </div>
+        <p style="color:var(--mut);margin-top:.5rem;font-size:.8rem">Kategori latihan:
+            Rendah &lt; 5%, Sedang 5–10%, Tinggi &gt; 10%. Seluruh angka adalah rekaan untuk
+            latihan, bukan kejadian sebenarnya.</p>
+    </section>
+
+    <section class="s" data-t="Grafik batang">
+        <h2>Grafik batang: tingkat serangan tiap wilayah</h2>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" onclick="BM=0;br();act(this)">Per desa</button>
+                <button class="ch" onclick="BM=1;br();act(this)">Per kecamatan</button>
+            </span>
+            <span class="gp">
+                <button class="ch a" onclick="BS=0;br();act(this)">Urut No.</button>
+                <button class="ch" onclick="BS=1;br();act(this)">Tertinggi dulu</button></span>
+        </div>
+        <div id="bc"></div>
+        <p id="bi" style="color:var(--mut);margin-top:.5rem">Arahkan kursor ke batang
+            untuk rincian. Garis putus-putus menandai batas 5% dan 10%.</p>
+    </section>
+
+    <section class="s" data-t="Diagram garis">
+        <h2>Diagram garis: luas serangan tiap wilayah</h2>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" onclick="LM=0;ln();act(this)">Per desa</button>
+                <button class="ch" onclick="LM=1;ln();act(this)">Per kecamatan</button>
+            </span>
+            <small id="lk" style="color:var(--mut);flex:1;min-width:260px;line-height:1.45"></small>
+        </div>
+        <div id="lc" class="card" style="padding:.5rem"></div>
+        <p id="li" style="color:var(--mut);margin-top:.5rem;font-size:.85rem">Garis
+            kuning menghubungkan luas terserang (ha) tiap wilayah sesuai urutan data; warna
+            titik = kategori serangan. Arahkan kursor ke titik untuk rincian.</p>
+    </section>
+
+    <section class="s" data-t="Grafik pie">
+        <h2>Grafik pie: komposisi kategori dan sebaran luas serangan</h2>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" onclick="DM=0;dn();act(this)">Kategori desa</button>
+                <button class="ch" onclick="DM=1;dn();act(this)">Luas terserang per kecamatan</button></span>
+        </div>
+        <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center">
+            <div id="dc" style="max-width:360px;margin:auto;width:100%"></div>
+            <div id="dl"></div>
+        </div>
+    </section>
+
+    <section class="s" data-t="Peta sebaran">
+        <h2>Peta sebaran serangan di Kabupaten Tanah Laut</h2>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" onclick="MF='Semua';mf();act(this)">Semua</button>
+                <button class="ch" onclick="MF='Rendah';mf();act(this)">Rendah</button>
+                <button class="ch" onclick="MF='Sedang';mf();act(this)">Sedang</button>
+                <button class="ch" onclick="MF='Tinggi';mf();act(this)">Tinggi</button>
+            </span>
+            <small style="color:var(--mut)">Besar lingkaran = luas terserang. Titik koordinat desa bersifat
+                perkiraan.</small>
+        </div>
+        <div class="bar">
+            <span class="gp">
+                <button class="ch a" id="bd" onclick="tg('D')">Nama desa</button>
+                <button class="ch a" id="bk" onclick="tg('K')">Nama wilayah</button></span>
+        </div>
+        <div id="map"></div>
+        <p id="mi" style="color:var(--mut);margin-top:.5rem">Klik lingkaran desa untuk melihat rincian. Peta dapat
+            digeser dan diperbesar.</p>
+    </section>
+
+    <section class="s" data-t="Tindakan POPT">
+        <h2>Tindakan POPT per kategori </h2>
+        <div class="g" id="cd" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"></div>
+    </section>
+
+    <section class="s" data-t="Judul KTI">
+        <h2>Judul Karya Tulis Ilmiah Populer</h2>
+        <div class="card judul">
+            <div id="kd">Dari sawah ke peta: cara POPT membaca sebaran serangan wereng
+                batang cokelat di tingkat desa</div>
+            <div id="ab"></div>
+        </div>
+    </section>
+
+    <section class="s" data-t="Penutup">
+        <h2>Kesimpulan</h2>
+        <div class="g" id="en"></div>
+    </section>
+
+    <canvas id="bugs" aria-hidden="true"></canvas>
+    <div id="lb" onclick="this.classList.remove('on')"><img id="lbi" alt="">
+        <span id="lbt"></span>
+    </div>
+    <div id="ov"></div>
+    <div id="nav">
+        <button class="ch" onclick="go(cur-1)" aria-label="Sebelumnya">←</button>
+        <div class="dots" id="dots"></div>
+        <span id="ct" style="color:var(--mut)"></span>
+        <button class="ch tx" onclick="ov()">Daftar slide</button>
+        <button class="ch tx" onclick="fs()">Layar penuh</button>
+        <button class="ch" onclick="go(cur+1)" aria-label="Berikutnya">→</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        const $ = id => document.getElementById(id), $$ = (s, e = document) => [...e.querySelectorAll(s)], f1 = n => n.toFixed(1).replace('.', ','), sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
+        const cat = p => (p = Math.round(p * 10) / 10) < 5 ? 'Rendah' : p <= 10 ? 'Sedang' : 'Tinggi';
+        const C = { Rendah: '#5fd08a', Sedang: '#f2b134', Tinggi: '#ff5a4f' }, KC = ['#e8c547', '#5fd08a', '#4cc9f0', '#ff9f68', '#b48cff', '#ff6b9a', '#8bd450'];
+        const R = 'Bati-Bati|Ujung|120|18;Bati-Bati|Raden|95|8;Batu Ampar|Tajau Pecah|150|25;Batu Ampar|Bluru|85|6;Batu Ampar|Damit|80|2;Pelaihari|Telaga|110|22;Pelaihari|Panjaratan|130|15;Pelaihari|Sungai Riam|95|3;Pelaihari|Ambungan|105|4;Panyipatan|Tanjung Dewa|90|5;Panyipatan|Kuringkit|105|12;Panyipatan|Batakan|120|5;Takisung|Sumber Makmur|140|30;Takisung|Gunung Makmur|125|17;Takisung|Benua Tengah|110|4;Bumi Makmur|Handil Babirik|160|35;Bumi Makmur|Handil Suruk|100|10;Bumi Makmur|Handil Birayang Bawah|90|2;Kurau|Padang Luas|100|3'.split(';').map((x, i) => { const [k, d, l, s] = x.split('|'); return { n: i + 1, k, d, l: +l, s: +s, p: s / l * 100, c: cat(s / l * 100) } });
+        const TL = sum(R, 'l'), TS = sum(R, 's'), AP = TS / TL * 100;
+        const K = [...new Set(R.map(r => r.k))].map(k => { const a = R.filter(r => r.k == k), l = sum(a, 'l'), s = sum(a, 's'); return { k, l, s, a, p: s / l * 100, c: cat(s / l * 100) } });
+        const CN = c => R.filter(r => r.c == c).length;
+
+        /* navigasi */
+        const S = $$('.s'); let cur = -1;
+        $('dots').innerHTML = S.map((s, i) => `<i onclick="go(${i})" title="${s.dataset.t}"></i>`).join('');
+        $('ov').innerHTML = S.map((s, i) => `<button onclick="go(${i});ov()">${i + 1}. ${s.dataset.t}</button>`).join('');
+        function go(n) {
+            n = Math.max(0, Math.min(S.length - 1, n)); if (n == cur) return; S.forEach((s, i) => s.classList.toggle('on', i == n));
+            $$('#dots i').forEach((d, i) => d.classList.toggle('on', i == n)); $('pr').style.width = (n + 1) / S.length * 100 + '%'; $('ct').textContent = (n + 1) + ' / ' + S.length; cur = n;
+            if (S[n].dataset.t == 'Peta sebaran') mp()
+        }
+        const ov = () => $('ov').classList.toggle('on'), fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        const act = b => $$('.ch', b.parentNode).forEach(x => x.classList.toggle('a', x == b));
+        addEventListener('keydown', e => {
+            if (e.target.tagName == 'INPUT' || e.target.closest && e.target.closest('#map')) return; const k = e.key;
+            if (['ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(cur + 1) } else if (['ArrowLeft', 'PageUp'].includes(k)) go(cur - 1); else if (k == 'Home') go(0); else if (k == 'End') go(S.length - 1); else if (k == 'f') fs(); else if (k == 'o') ov(); else if (k == 'Escape') $('ov').classList.remove('on')
+        });
+        let tx = null, ty; addEventListener('touchstart', e => { tx = e.target.closest('#map,#lc,.tw') ? null : e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+        addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60 && Math.abs(d) > Math.abs(e.changedTouches[0].clientY - ty)) go(cur + (d < 0 ? 1 : -1)) });
+
+        /* animasi wereng batang cokelat di semua slide */
+        const cv = $('bugs'), cx = cv.getContext('2d'); let W, Hh, M = { x: -999, y: -999 };
+        const rs = () => { const q = devicePixelRatio || 1; W = innerWidth; Hh = innerHeight; cv.width = W * q; cv.height = Hh * q; cx.setTransform(q, 0, 0, q, 0, 0) }; rs(); addEventListener('resize', rs);
+        addEventListener('pointermove', e => { M = { x: e.clientX, y: e.clientY } });
+        const P = Array.from({ length: 26 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * Hh, a: Math.random() * 6.28, s: 18 + Math.random() * 26, z: .7 + Math.random() * .6, f: Math.random() * 6, i }));
+        const oval = (x, y, rx, ry, c, rot = 0) => { cx.fillStyle = c; cx.beginPath(); cx.ellipse(x, y, rx, ry, rot, 0, 6.2832); cx.fill() };
+        function wereng(p) {
+            cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(p.z, p.z);
+            cx.strokeStyle = '#d9a066'; cx.lineWidth = 1.3; cx.lineCap = 'round';
+            [[5, 9, 13], [0, -1, 13], [-4, -13, 16]].forEach(([from, to, len], j) => [-1, 1].forEach(side => {
+                const g = Math.sin(p.f + j * 2.1 + (side > 0 ? 3.14 : 0)) * 2.5;
+                cx.beginPath(); cx.moveTo(from, side * 3); cx.lineTo((from + to) / 2 + g / 2, side * len * .75); cx.lineTo(to + g, side * len); cx.stroke()
+            }));
+            cx.beginPath(); cx.moveTo(11, -2); cx.lineTo(16, -6); cx.moveTo(11, 2); cx.lineTo(16, 6); cx.stroke();
+            oval(-1, 0, 10, 4.6, '#a8672f'); oval(5, 0, 4.5, 4.2, '#c4843f'); oval(10, 0, 3, 3.4, '#8a5528');
+            oval(10.5, -3, 1.5, 1.5, '#3a140a'); oval(10.5, 3, 1.5, 1.5, '#3a140a');
+            oval(-5, -2, 11, 2.8, '#f1dfc466', .08); oval(-5, 2, 11, 2.8, '#f1dfc466', -.08);
+            cx.strokeStyle = '#f3d9a8'; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(-3, 0); cx.stroke(); cx.restore()
+        }
+        let last = 0;
+        (function loop(t) {
+            requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000) || 0; last = t; cx.clearRect(0, 0, W, Hh);
+            const cover = cur < 1, n = cover ? P.length : 6; cx.globalAlpha = cover ? .85 : .55;
+            P.slice(0, n).forEach(p => {
+                p.a += Math.sin(t / 900 + p.i * 1.7) * dt * .9; let v = p.s; const dx = p.x - M.x, dy = p.y - M.y;
+                if (Math.hypot(dx, dy) < 110) { p.a = Math.atan2(dy, dx); v *= 4 }
+                p.x += Math.cos(p.a) * v * dt; p.y += Math.sin(p.a) * v * dt; p.f += v * dt * .35;
+                if (p.x < -30) p.x = W + 30; if (p.x > W + 30) p.x = -30; if (p.y < -30) p.y = Hh + 30; if (p.y > Hh + 30) p.y = -30; wereng(p)
+            })
+        })(0);
+
+        /* ringkasan + tabel */
+        function st() {
+            const a = [['Desa diamati', R.length], ['Luas tanaman', TL + ' ha'], ['Luas terserang', TS + ' ha'], ['Rata-rata serangan', f1(AP) + '%'], ['Desa Rendah', CN('Rendah'), C.Rendah], ['Desa Sedang', CN('Sedang'), C.Sedang], ['Desa Tinggi', CN('Tinggi'), C.Tinggi]];
+            $('sg').innerHTML = a.map(x => `<div class="card" style="${x[2] ? 'border-color:' + x[2] : ''}"><div class="big" style="${x[2] ? 'color:' + x[2] : ''}">${x[1]}</div><div style="color:var(--mut)">${x[0]}</div></div>`).join('')
+        }
+        let F = 'Semua', Q = '', SK = 'n', AS = true; const srt = k => { AS = SK == k ? !AS : true; SK = k; tb() };
+        function tb() {
+            const a = R.filter(r => (F == 'Semua' || r.c == F) && (r.d + ' ' + r.k).toLowerCase().includes(Q)).sort((x, y) => (typeof x[SK] == 'string' ? x[SK].localeCompare(y[SK]) : x[SK] - y[SK]) * (AS ? 1 : -1));
+            $('tb').innerHTML = a.map(r => `<tr><td>${r.n}<td>${r.k}<td>${r.d}<td>${r.l}<td>${r.s}<td>${f1(r.p)}%<div class="pb"><b style="background:${C[r.c]};width:${Math.min(100, r.p * 4)}%"></b></div><td><span class="bd" style="background:${C[r.c]}">${r.c}</span></tr>`).join('')
+        }
+
+        /* batang */
+        let BM = 0, BS = 0;
+        function br() {
+            let a = BM ? K.map(k => ({ t: k.k, p: k.p, c: k.c, i: `Kec. ${k.k}: ${k.s} ha terserang dari ${k.l} ha (${f1(k.p)}%), kategori ${k.c}` })) : R.map(r => ({ t: r.d + ' · ' + r.k, p: r.p, c: r.c, i: `${r.d}, ${r.k}: ${r.s} ha terserang dari ${r.l} ha (${f1(r.p)}%), kategori ${r.c}` }));
+            if (BS) a.sort((x, y) => y.p - x.p);
+            $('bc').innerHTML = a.map(x => `<div class="br" data-i="${x.i}"><span>${x.t}</span><div class="tk"><b style="background:${C[x.c]};width:${x.p / 25 * 100}%"></b></div><em>${f1(x.p)}%</em></div>`).join('')
+        }
+        $('bc').addEventListener('mouseover', e => { const r = e.target.closest('.br'); r && ($('bi').textContent = r.dataset.i) });
+
+        /* diagram garis: luas terserang tiap wilayah sesuai urutan data */
+        let LM = 0, PA = [];
+        function ln() {
+            const w1 = LM ? 'kecamatan' : 'desa';
+            PA = LM ? K.map(k => ({ t: k.k, s: '', v: k.s, c: k.c, i: `Kec. ${k.k}: ${k.s} ha terserang (${f1(k.p)}% dari luas tanamnya) · kategori ${k.c}` })) : R.map(r => ({ t: r.d, s: r.k, v: r.s, c: r.c, i: `${r.d} (${r.k}): ${r.s} ha terserang (${f1(r.p)}%) · kategori ${r.c}` }));
+            const n = PA.length, X0 = 70, X1 = 990, w = (X1 - X0) / n, mx = Math.ceil(Math.max(...PA.map(o => o.v)) / 10) * 10, y = v => 290 - v / mx * 260, cx = i => X0 + w * (i + .5);
+            const mxo = PA.reduce((m, o) => o.v > m.v ? o : m, PA[0]), avg = TS / n;
+            $('lk').innerHTML = `<b style="color:var(--ink)"></b> setiap titik adalah luas terserang (ha) satu ${w1}, dihubungkan dengan garis menurut urutan data. Tertinggi: <b style="color:var(--gold)">${mxo.t}${mxo.s ? ' (' + mxo.s + ')' : ''}</b> (${mxo.v} ha); rata-rata ${f1(avg)} ha per ${w1} (garis putus-putus).`;
+            let g = '';
+            for (let t = 0; t <= 5; t++) { const v = mx * t / 5; g += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff22"/><text x="${X0 - 8}" y="${y(v) + 4}" text-anchor="end" fill="#a3bdb3" font-size="13">${Math.round(v)}</text>` }
+            g += `<line x1="${X0}" x2="${X1}" y1="${y(avg)}" y2="${y(avg)}" stroke="#a3bdb3" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${X1}" y="${y(avg) - 6}" text-anchor="end" fill="#a3bdb3" font-size="12">rata-rata ${f1(avg)} ha</text><text transform="translate(14 160) rotate(-90)" text-anchor="middle" fill="#a3bdb3" font-size="12">Luas terserang (ha)</text>`;
+            const line = PA.map((o, i) => (i ? 'L' : 'M') + cx(i) + ',' + y(o.v)).join('');
+            const area = line + `L${cx(n - 1)},290L${cx(0)},290Z`;
+            const dots = PA.map((o, i) => `<circle class="dt" data-i="${i}" cx="${cx(i)}" cy="${y(o.v)}" r="6" fill="${C[o.c]}" stroke="#0b2420" stroke-width="2"/><text x="${cx(i)}" y="${y(o.v) - 12}" text-anchor="middle" fill="#f3efe0" font-size="11" pointer-events="none">${o.v}</text>`).join('');
+            const lab = PA.map((o, i) => `<text transform="translate(${cx(i) + 3} 305) rotate(-50)" text-anchor="end" fill="#f3efe0" font-size="12">${o.t}${o.s ? `<tspan fill="#a3bdb3"> (${o.s})</tspan>` : ''}</text>`).join('');
+            $('lc').innerHTML = `<svg viewBox="0 0 1020 485">${g}<path d="${area}" fill="#e8c54722" stroke="none"/><path d="${line}" fill="none" stroke="#e8c547" stroke-width="3" stroke-linejoin="round"/>${dots}${lab}</svg>`
+        }
+        $('lc').addEventListener('mouseover', e => { const i = e.target.dataset.i; if (i == null) return; $('li').textContent = PA[i].i });
+
+        /* donat */
+        let DM = 0; const CC = 2 * Math.PI * 80;
+        function dn() {
+            const a = DM ? K.map((k, i) => ({ t: k.k, v: k.s, c: KC[i] })) : ['Rendah', 'Sedang', 'Tinggi'].map(c => ({ t: c, v: CN(c), c: C[c] })), T = sum(a, 'v'); let o = 0;
+            $('dc').innerHTML = `<svg viewBox="0 0 200 200" style="max-height:50vh"><g transform="rotate(-90 100 100)">${a.map((x, i) => { const L = x.v / T * CC, s = `<circle class="sg" data-i="${i}" cx="100" cy="100" r="80" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${L - 2} ${CC}" stroke-dashoffset="${-o}"/>`; o += L; return s }).join('')}</g><text text-anchor="middle" fill="#f3efe0"><tspan id="d1" x="100" y="102" font-size="30" font-weight="800">${T}</tspan><tspan id="d2" x="100" y="120" font-size="10" fill="#a3bdb3">${DM ? 'ha terserang' : 'desa'}</tspan></text></svg>`;
+            $('dl').innerHTML = a.map((x, i) => `<div class="lg" data-i="${i}"><i style="background:${x.c}"></i>${x.t}<b>${x.v}${DM ? ' ha' : ''}</b><span style="color:var(--mut);width:3.8em;text-align:right">${f1(x.v / T * 100)}%</span></div>`).join('');
+            $('dc').onmouseover = $('dl').onmouseover = e => { const t = e.target.closest('[data-i]'); if (!t) return; const x = a[t.dataset.i]; $('d1').textContent = x.v; $('d2').textContent = x.t }
+        }
+
+        /* peta Leaflet, koordinat perkiraan [lintang, bujur] sesuai urutan data */
+        const LL = [[-3.600, 114.705], [-3.625, 114.675], [-3.870, 114.835], [-3.895, 114.805], [-3.915, 114.850], [-3.775, 114.750], [-3.805, 114.735], [-3.765, 114.800], [-3.825, 114.780], [-3.985, 114.665], [-3.965, 114.715], [-4.060, 114.665], [-3.835, 114.660], [-3.870, 114.690], [-3.880, 114.635], [-3.575, 114.610], [-3.552, 114.632], [-3.590, 114.590], [-3.665, 114.630]];
+        const FT = { 'Tanjung Dewa': 'https://simoi.or.id/api/uploads/laporan-pangan/keliling/foto_keliling_pangan_20260430_085307_4bc5f503.jpg', 'Telaga': 'https://simoi.or.id/api/uploads/laporan-pangan/keliling/foto_keliling_pangan_20260814_013935_38418950.jpeg' };
+        let map, MK = [], MF = 'Semua', LD = true, LK = true, KL = [];
+        function mp() {
+            if (typeof L == 'undefined') { $('map').innerHTML = '<p style="padding:2rem;background:#fff">Peta membutuhkan koneksi internet. Sambungkan lalu muat ulang halaman.</p>'; return }
+            if (map) { setTimeout(() => map.invalidateSize(), 50); return }
+            map = L.map('map');
+            const jalan = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri' }).addTo(map);
+            const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri' });
+            const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri' });
+            L.control.layers({ 'Peta jalan': jalan, 'Topografi': topo, 'Satelit': satelit }).addTo(map);
+            MK = R.map((r, i) => {
+                const info = `${r.d}, Kec. ${r.k}: ${r.s} ha terserang dari ${r.l} ha (${f1(r.p)}%) · kategori ${r.c}`;
+                const m = L.circleMarker(LL[i], { radius: 6 + Math.sqrt(r.s) * 2, color: '#13240f', weight: 1.5, fillColor: C[r.c], fillOpacity: .85 }).addTo(map);
+                m.bindTooltip(`<b>${r.d}</b>${r.k} · ${f1(r.p)}%`);
+                m.bindPopup(`<b>${r.d}</b><br>Kecamatan ${r.k}<br>Tanaman: ${r.l} ha<br>Terserang: ${r.s} ha (${f1(r.p)}%)<br>Kategori: ${r.c}` + (FT[r.d] ? `<a class="foto" href="${FT[r.d]}" onclick="return zm('${FT[r.d]}','Foto lapangan ${r.d}')"><img src="${FT[r.d]}" alt="Foto lapangan ${r.d}" loading="lazy" onload="this.closest('.leaflet-popup')&&MK.forEach(k=>k.isPopupOpen()&&k.getPopup().update())" onerror="this.parentNode.innerHTML='<small>Foto tidak dapat dimuat (perlu koneksi internet).</small>'"><small>Foto lapangan · klik untuk memperbesar</small></a>` : ''), { maxWidth: 260 });
+                m.on('click', () => $('mi').textContent = info); m.cat = r.c;
+                m.lab = L.marker(LL[i], { icon: L.divIcon({ className: 'lbl-wrap', iconSize: [0, 0], html: `<span class="lbl lbl-d" style="margin-left:${Math.round(6 + Math.sqrt(r.s) * 2) + 4}px">${r.d}</span>` }), interactive: false, keyboard: false }); return m
+            });
+            KL = K.map(k => {
+                const ix = k.a.map(r => R.indexOf(r)), la = ix.reduce((t, i) => t + LL[i][0], 0) / ix.length, lo = ix.reduce((t, i) => t + LL[i][1], 0) / ix.length;
+                return L.marker([la, lo], { icon: L.divIcon({ className: 'lbl-wrap', iconSize: [0, 0], html: `<span class="lbl lbl-k">${k.k}</span>` }), interactive: false, keyboard: false })
+            });
+            const lg = L.control({ position: 'bottomleft' });
+            lg.onAdd = () => {
+                const d = L.DomUtil.create('div', 'legenda'), dot = (c, u) => `<i style="width:${u}px;height:${u}px;background:${c}"></i>`;
+                d.innerHTML = '<b>Kategori serangan</b>' + [['Tinggi', '&gt; 10%'], ['Sedang', '5–10%'], ['Rendah', '&lt; 5%']].map(([c, t]) => `<div><span>${dot(C[c], 14)}</span>${c} (${t}) · ${CN(c)} desa</div>`).join('') + '<b>Luas terserang</b>' + [2, 15, 35].map(v => { const u = Math.round(2 * (6 + Math.sqrt(v) * 2)); return `<div><span>${dot('#ffffff', u)}</span>${v} ha</div>` }).join('');
+                L.DomEvent.disableClickPropagation(d); return d
+            }; lg.addTo(map);
+            map.fitBounds(LL, { paddingTopLeft: [innerWidth > 640 ? 200 : 20, 25], paddingBottomRight: [25, 25] }); mf()
+        }
+        function mf() { MK.forEach(m => { const on = MF == 'Semua' || m.cat == MF; if (on) m.addTo(map); else m.remove() }); lb() }
+
+        /* perbesar foto di dalam halaman */
+        const zm = (u, t) => { $('lbi').src = u; $('lbi').alt = t; $('lbt').textContent = t + ' · klik di mana saja atau tekan Esc untuk menutup'; $('lb').classList.add('on'); return false };
+        addEventListener('keydown', e => { if (e.key == 'Escape') $('lb').classList.remove('on') }, true);
+
+        /* label nama wilayah */
+        function lb() {
+            if (!map) return;
+            MK.forEach(m => (LD && (MF == 'Semua' || m.cat == MF)) ? m.lab.addTo(map) : m.lab.remove());
+            KL.forEach(l => LK ? l.addTo(map) : l.remove())
+        }
+        function tg(w) { if (w == 'D') LD = !LD; else LK = !LK; $(w == 'D' ? 'bd' : 'bk').classList.toggle('a', w == 'D' ? LD : LK); lb() }
+
+        /* kartu tindakan */
+        const AC = { Tinggi: ['Prioritas utama', 'Pengamatan ulang tiap beberapa hari di petak sampel|Gerakan pengendalian bersama kelompok tani|Insektisida selektif hanya bila melewati ambang pengendalian setempat|Atur air, bersihkan gulma, lindungi musuh alami'], Sedang: ['Waspada dini', 'Pengamatan mingguan|Sosialisasi PHT ke kelompok tani|Tanam serempak, varietas tahan, jajar legowo|Pemupukan N berimbang agar tanaman tidak terlalu rimbun'], Rendah: ['Pantau dan cegah', 'Pertahankan pengamatan rutin|Konservasi musuh alami (laba-laba, kepik predator)|Hindari insektisida berlebihan yang memicu ledakan hama|Lapor cepat bila populasi naik'] };
+        function cd() { $('cd').innerHTML = ['Tinggi', 'Sedang', 'Rendah'].map(c => `<div class="fl" onclick="this.classList.toggle('f')"><div class="fi"><div style="border-color:${C[c]}"><div class="big" style="color:${C[c]}">${CN(c)} desa</div><h3>${c}: ${AC[c][0]}</h3><p style="margin:.5rem 0">${R.filter(r => r.c == c).map(r => `<span class="pill">${r.d}</span>`).join('')}</p><small style="color:var(--mut)">Klik untuk melihat tindakan</small></div><div class="bk"><h3 style="color:${C[c]};margin-bottom:.6rem">Tindakan</h3><ul style="padding-left:1.1rem;font-size:.92rem">${AC[c][1].split('|').map(x => `<li style="margin-bottom:.4rem">${x}</li>`).join('')}</ul></div></div></div>`).join('') }
+
+
+        /* abstrak */
+        function ab() {
+            const n = x => x.toLocaleString('id-ID'), top = [...R].sort((a, b) => b.p - a.p)[0];
+            $('ab').innerHTML = `<h3 style="color:var(--gold);letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;margin-bottom:.4rem">Abstrak</h3>
+<p style="text-align:justify;line-height:1.65;font-size:.98rem">Wereng batang cokelat (<i>Nilaparvata lugens</i>) masih menjadi ancaman utama pertanaman padi, namun laporan serangannya sering berhenti sebagai deretan angka yang sulit dibaca cepat. Tulisan ini memaparkan cara Petugas Pengamat Organisme Pengganggu Tumbuhan (POPT) mengubah data pengamatan menjadi gambaran sebaran serangan di tingkat desa. Data latihan dari ${R.length} desa di ${K.length} kecamatan, Kabupaten Tanah Laut, dengan luas tanam ${n(TL)} ha, dihitung persentase serangannya, digolongkan Rendah (&lt; 5%), Sedang (5–10%), dan Tinggi (&gt; 10%), lalu disajikan dalam tabel, grafik, dan peta interaktif. Hasilnya, ${n(TS)} ha terserang dengan rata-rata ${f1(AP)}%, dan ${CN('Tinggi')} desa masuk kategori Tinggi; serangan tertinggi tercatat di ${top.d}, Kecamatan ${top.k} (${f1(top.p)}%). Penyajian visual membantu POPT menentukan desa prioritas untuk pengamatan ulang dan pengendalian terpadu. Seluruh angka dalam tulisan ini rekaan untuk latihan, bukan kejadian sebenarnya.</p>
+<p style="margin-top:.7rem;font-size:.9rem;color:var(--mut)"><b style="color:var(--ink)">Kata kunci:</b> <i>wereng batang cokelat, POPT, sebaran serangan, peta desa, pengendalian hama terpadu</i></p>`}
+
+        /* penutup */
+        function en() {
+            const top = [...R].sort((a, b) => b.p - a.p).slice(0, 3), kt = [...K].sort((a, b) => b.p - a.p)[0];
+            $('en').innerHTML = [`Serangan rata-rata ${f1(AP)}% dari ${TL} ha tanaman; ${CN('Tinggi')} dari ${R.length} desa berkategori Tinggi.`, `Tiga desa tertinggi: ${top.map(r => `${r.d} (${f1(r.p)}%)`).join(', ')}.`, `Kecamatan dengan serangan rata-rata tertinggi: ${kt.k} (${f1(kt.p)}%).`, 'Tindakan POPT: pantau rutin, prioritaskan desa Tinggi, dan utamakan pengendalian hama terpadu.'].map(t => `<div class="card">${t}</div>`).join('')
+        }
+
+        [st, tb, br, ln, dn, cd, en, ab].forEach(f => f()); go(0);
+    </script>
+</body>
+
+</html>
